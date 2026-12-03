@@ -1044,7 +1044,7 @@ Wartości dla $t = #res.t$ h i $Delta = #res.deltaT$ h:
       ))
       .flatten(),
   )),
-  caption: [Wskaźniki niezawodności i korzyści z redundancji dla wariantów rezerwowania.],
+  caption: [Zestawienie wskaźników dla wariantów rezerwowania.],
 ) <zestawienie>
 
 #let wv(i) = res.variants.at(i)
@@ -1053,7 +1053,6 @@ Wartości dla $t = #res.t$ h i $Delta = #res.deltaT$ h:
 #let b-nr = po-nr.first()
 #let b-net = po-net.first()
 #let zap-nr = b-nr.spares.first()
-#let zap-net = b-net.spares.first()
 #let w-rown = res.variants.filter(v => not v.series)
 #let w-srodek = res.variants.filter(v => v.tStar < v.horizon)
 #let horyzont = res.variants.first().horizon
@@ -1064,34 +1063,33 @@ Wartości dla $t = #res.t$ h i $Delta = #res.deltaT$ h:
 
 == Ocena wpływu wprowadzenia redundancji na wartości obliczanych wskaźników niezawodności
 
-W chwili $t = 0$ wszystkie elementy są zdatne, więc $R_r (0) = R_s (0) = 1$ i
-$N_(R(0)) = 1$ w każdym wariancie. Element rezerwowy zaczyna dawać korzyść dopiero
-wtedy, gdy element dublowany może już być uszkodzony.
+W chwili $t = 0$ wszystkie elementy są zdatne, więc $R_r (0) = R_s (0) = 1$
+i $N_(R(0)) = 1$ w każdym wariancie.
 
-Dla $t = #res.t$ h wskaźniki $R_r (t)$ i $P_r (t, t + Delta)$ rosną niewiele
-(@zestawienie[tabela]). Dla elementu połączonego szeregowo
-$N_(R(t)) = 2 - R_k (t) = 1 + F_k (t)$, czyli niezawodność systemu rośnie
-względnie o prawdopodobieństwo uszkodzenia elementu dublowanego do chwili $t$, a
-to prawdopodobieństwo jest jeszcze małe.
+Dla $t = #res.t$ h wartości $R_r (t)$ i $P_r (t, t + Delta)$ są tylko trochę
+większe od $R_s (t)$ i $P_s (t, t + Delta)$ (@zestawienie[tabela]). Po
+zdublowaniu elementu $k$ połączonego szeregowo
+$N_(R(t)) = 2 - R_k (t) = 1 + F_k (t)$, a prawdopodobieństwo uszkodzenia tego
+elementu do chwili $t$ jest jeszcze małe.
 #if b-nr.series [
   W wariancie o największym $N_(R(t))$ dublowanym elementem jest
   #z-id(zap-nr.of):
-  $N_(R(t)) = 2 - R_#zap-nr.of (#res.t "h") = 2 - #pl(el(zap-nr.of).R) = #pl(b-nr.nrT)$.
+  $
+    N_(R(t)) = 2 - R_#zap-nr.of (#res.t "h") = 2 - #pl(el(zap-nr.of).R) = #pl(b-nr.nrT).
+  $
 ]
 
 #if w-rown.len() > 0 [
-  Elementy z podstruktur równoległych, czyli #lista(w-rown.map(dubl)), mają już
-  element alternatywny, więc korzyść z ich zdublowania jest w chwili $t$ jeszcze
-  mniejsza. Podstruktura równoległa jest niezdatna dopiero po uszkodzeniu
-  wszystkich swoich elementów, więc jej zawodność jest iloczynem zawodności tych
-  elementów i w chwili $t$ jest bardzo mała. Dodatkowy element zmniejsza ją
-  jeszcze bardziej, ale prawie nie zmienia $R_r (t)$.
+  Elementy z podstruktur równoległych to #lista(w-rown.map(dubl)). Ich
+  zdublowanie daje w chwili $t$ jeszcze mniejszą korzyść. Podstruktura
+  równoległa jest niezdatna dopiero po uszkodzeniu wszystkich swoich elementów,
+  a w chwili $t$ jest to mało prawdopodobne.
 ]
 
-Znacznie silniej redundancja wpływa na oczekiwany czas zdatności: największe
-$N_(E T) = #pl(b-net.net)$, a największe $N_(R(t)) = #pl(b-nr.nrT)$. Czas
-$E T_r$ obejmuje cały okres pracy systemu, także ten, w którym uszkodzenie
-dublowanego elementu jest już prawdopodobne.
+Redundancja bardziej wpływa na oczekiwany czas zdatności: największe
+$N_(E T)$ wynosi #pl(b-net.net), a największe $N_(R(t))$ tylko #pl(b-nr.nrT).
+Do $E T_r$ wlicza się cały czas pracy systemu, także okres, w którym
+uszkodzenie dublowanego elementu jest już prawdopodobne.
 
 #figure(
   lq.diagram(
@@ -1127,16 +1125,15 @@ dublowanego elementu jest już prawdopodobne.
       })
       .flatten(),
   ),
-  caption: [Wskaźnik $N_(R(t))$ w zależności od czasu dla wariantów rezerwowania. Punkty oznaczają $max N_(R(t))$ w chwili $t^*$.],
+  caption: [Wskaźnik $N_(R(t))$ w zależności od czasu dla wariantów rezerwowania. Punktami zaznaczono $max N_(R(t))$.],
 ) <przebiegi>
 
-Przebieg $N_(R(t))$ w przedziale $[0, #liczba(horyzont)]$ h
-(@przebiegi[rysunek]) zależy od tego, gdzie leży element dublowany. Dla elementu połączonego szeregowo
-$N_(R(t)) = 2 - e^(-lambda_k t)$ rośnie przez cały czas, więc $t^*$ wypada na
-końcu przedziału. W podstrukturze równoległej po długim czasie o zdatności
-decyduje jej najbardziej niezawodny element. Gdy dubluje się element bardziej
-zawodny od elementu alternatywnego, jego zapas z czasem traci znaczenie i
-$N_(R(t))$ ma maksimum wewnątrz przedziału.
+Dla elementu połączonego szeregowo $N_(R(t)) = 2 - e^(-lambda_k t)$ rośnie
+przez cały czas, więc $t^*$ wypada na końcu przedziału
+$[0, #liczba(horyzont)]$ h (@przebiegi[rysunek]). W podstrukturze równoległej
+po długim czasie o zdatności decyduje jej najbardziej niezawodny element.
+Zapas elementu bardziej zawodnego od elementu alternatywnego z czasem traci
+znaczenie, więc $N_(R(t))$ może mieć maksimum wewnątrz przedziału.
 #if w-srodek.len() > 0 [
   Tak jest dla elementów: #lista(w-srodek.map(dubl)). W pozostałych wariantach
   $t^*$ wypada na końcu przedziału.
@@ -1171,32 +1168,30 @@ Kolejność wariantów według wskaźników korzyści przedstawiono w
 )
 #if pierwsze.dedup().len() == 1 [
   Elementem, którego zdublowanie daje największą korzyść $N_(R(t))$,
-  $N_(P(t, t + Delta))$ i $N_(E T)$, jest #z-id(zap-nr.of).
+  $N_(P(t, t + Delta))$ i $N_(E T)$, jest #dubl(b-nr).
 ] else [
   Największą korzyść daje zdublowanie elementu: według $N_(R(t))$
   #dubl(b-nr), według $N_(P(t, t + Delta))$ #dubl(wv(res.order.npT.first())),
   według $N_(E T)$ #dubl(b-net).
 ]
 #if b-nr.series [
-  Jest to element połączony szeregowo, a dla takiego elementu
-  $N_(R(t)) = 2 - e^(-lambda_k t)$ rośnie razem z $lambda_k$. Spośród elementów
-  połączonych szeregowo ten ma największą intensywność uszkodzeń,
+  Dla elementów połączonych szeregowo im większa intensywność uszkodzeń, tym
+  większe $N_(R(t))$. Według tego wskaźnika najwięcej daje więc zapas elementu
+  szeregowego o największej intensywności uszkodzeń,
   $lambda_#zap-nr.of = #zap-nr.units dot 10^(-6) thin 1\/h$.
 ]
-Element rezerwowy (E#zap-net.id) wydłuża oczekiwany czas zdatności systemu z
-$E T_s = #pl(res.ets)$ h do $E T_r = #pl(b-net.etr)$ h. Dlatego element
-rezerwowy najlepiej dodać właśnie do tego elementu.
+W wariancie najlepszym według $N_(E T)$ oczekiwany czas zdatności systemu
+wydłuża się z $E T_s = #pl(res.ets)$~h do $E T_r = #pl(b-net.etr)$~h.
 
 #let najpewniejszy = po-nr.filter(v => v.series).last().spares.first().of
 #if res.order.net != res.order.nrT [
-  W chwili $t$ uszkodzenia są jeszcze rzadkie, więc najwięcej dają zapasy
-  elementów szeregowych. $N_(E T)$ i $max N_(R(t))$ opisują długi czas pracy, w
-  którym uszkadzają się także elementy z podstruktur równoległych, dlatego w tych
-  wskaźnikach zapas w podstrukturze równoległej może dać więcej niż zapas
-  elementu szeregowego o małej intensywności uszkodzeń (@ranking[tabela]). Na
-  przykład #z-id(najpewniejszy) ma
-  $lambda_#najpewniejszy = #el(najpewniejszy).lambdaUnits dot 10^(-6) thin 1\/h$ i
-  $E T_#najpewniejszy = #pl(el(najpewniejszy).et)$ h, znacznie więcej niż
-  $E T_s = #pl(res.ets)$ h, więc w czasie pracy systemu rzadko się uszkadza i
-  zapas tego elementu rzadko jest potrzebny.
+  Wskaźniki $N_(E T)$ i $max N_(R(t))$ zależą od dłuższego czasu pracy, w którym
+  uszkadzają się też elementy z podstruktur równoległych. Dlatego w tych
+  wskaźnikach zapas w podstrukturze równoległej może dać
+  więcej niż zapas elementu szeregowego o małej intensywności uszkodzeń
+  (@ranking[tabela]). Przykładem jest #z-id(najpewniejszy):
+  $lambda_#najpewniejszy = #el(najpewniejszy).lambdaUnits dot 10^(-6) thin 1\/h$,
+  a $E T_#najpewniejszy = #pl(el(najpewniejszy).et)$~h, czyli znacznie więcej
+  niż $E T_s = #pl(res.ets)$~h. W czasie pracy systemu element ten rzadko się
+  uszkadza, więc jego zapas rzadko jest potrzebny.
 ]
